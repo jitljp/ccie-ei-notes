@@ -507,7 +507,6 @@
     - [4.5.d (iv) VRF-Aware NAT, PAT](infrastructure-security-and-services/network-services/nat/vrf/overview.md)
       - [VRF-to-Global NAT and PAT](infrastructure-security-and-services/network-services/nat/vrf/vrf-to-global.md)
       - [Intra-VRF NAT and match-in-vrf](infrastructure-security-and-services/network-services/nat/vrf/match-in-vrf.md)
-      - [Overlapping Addresses Across VRFs](infrastructure-security-and-services/network-services/nat/vrf/overlapping-addresses.md)
 
     - [4.5.d (v) VRF-Aware Software Infrastructure (VASI) NAT](infrastructure-security-and-services/network-services/nat/vasi/overview.md)
       - [VASI NAT Packet Flow and Interface Roles](infrastructure-security-and-services/network-services/nat/vasi/packet-flow.md)

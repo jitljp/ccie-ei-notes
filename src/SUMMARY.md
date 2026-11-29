@@ -423,7 +423,6 @@
     - [SNMPv2c Configuration and Community Strings](infrastructure-security-and-services/system-management/snmp/snmpv2c.md)
     - [SNMPv3 Security Models, Groups, and Users](infrastructure-security-and-services/system-management/snmp/snmpv3.md)
     - [SNMP Traps, Informs, and Notifications](infrastructure-security-and-services/system-management/snmp/notifications.md)
-    - [SNMP Verification and Troubleshooting](infrastructure-security-and-services/system-management/snmp/verification.md)
 
   - [4.3.c Logging](infrastructure-security-and-services/system-management/logging/overview.md)
 

@@ -88,7 +88,7 @@ Authentication enables the receiver to verify that:
 - The sender possesses the appropriate authentication key.
 - The message has not been modified in transit.
 
-Authenticated messages are also subject to USM timeliness checks, which provide protection against replay attacks.
+Authenticated messages are also subject to timeliness checks, which provide protection against replay attacks.
 
 However, management information remains visible to an attacker capable of capturing the traffic.
 
@@ -652,7 +652,7 @@ A simplified discovery and polling sequence is:
 ```text
 SNMP Manager                          SNMP Agent
 
-     | ------ Discovery Request ----> |
+     | ------- Discovery Request ----> |
      |        Unknown Engine ID        |
      |                                 |
      | <--------- Report ------------- |

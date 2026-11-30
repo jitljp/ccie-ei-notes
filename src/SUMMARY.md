@@ -511,4 +511,8 @@
       - [VASI NAT Packet Flow and Interface Roles](infrastructure-security-and-services/network-services/nat/vasi/packet-flow.md)
       - [VASI NAT and PAT Configuration](infrastructure-security-and-services/network-services/nat/vasi/configuration.md)
 
+  - [4.7.b Troubleshooting Tools](infrastructure-security-and-services/troubleshooting-tools/overview.md)
+    - [4.7.b (i) Data Path Packet Trace](infrastructure-security-and-services/troubleshooting-tools/packet-trace.md)
+    - [4.7.b (ii) Conditional Debugger (debug platform condition)](infrastructure-security-and-services/troubleshooting-tools/conditional-debugger.md)
+
 # 5.0 Infrastructure Automation and Programmability

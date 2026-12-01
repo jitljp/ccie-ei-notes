@@ -1,0 +1,1 @@
+# EEM Applet Configuration Scenarios

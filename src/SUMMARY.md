@@ -432,6 +432,7 @@
       - [Debug Commands and Conditional Debugging](infrastructure-security-and-services/system-management/logging/operational/debugging.md)
 
     - [4.3.c (ii) Configuration Change Notification and Logging](infrastructure-security-and-services/system-management/logging/configuration-changes.md)
+      - [Configuration Archiving and Rollback](infrastructure-security-and-services/system-management/logging/configuration-archiving.md)
 
     - [4.3.c (iii) Timestamps](infrastructure-security-and-services/system-management/logging/timestamps.md)
 

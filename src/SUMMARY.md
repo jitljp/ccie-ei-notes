@@ -595,7 +595,6 @@
     - [EEM Regular Expressions and String Manipulation](infrastructure-automation-and-programmability/automation-scripting/eem/regex.md)
     - [EEM Conditional Logic, Loops, and Arithmetic](infrastructure-automation-and-programmability/automation-scripting/eem/control-structures.md)
     - [EEM Authorization and Execution Constraints](infrastructure-automation-and-programmability/automation-scripting/eem/authorization-execution.md)
-    - [EEM Verification and Troubleshooting](infrastructure-automation-and-programmability/automation-scripting/eem/troubleshooting.md)
     - [EEM Applet Configuration Scenarios](infrastructure-automation-and-programmability/automation-scripting/eem/configuration-scenarios.md)
 
   - [5.2.b Guest Shell](infrastructure-automation-and-programmability/automation-scripting/guest-shell/overview.md)

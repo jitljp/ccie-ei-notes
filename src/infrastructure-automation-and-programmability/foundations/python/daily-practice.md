@@ -8,7 +8,7 @@ The objective is to maintain proficiency in the Python skills required for CCIE 
 
 - Spend approximately 15–25 minutes per day on these exercises.
 - Complete several exercises per session, rotating through the collection.
-- Write and execute the scripts without referring to solutions.
+- Write and execute the scripts without referringto  solutions.
 - Use Python's built-in `help()` and `dir()` functions when necessary.
 - Prioritize exercises that you find difficult.
 - Occasionally modify the input data to test your understanding rather than simply memorizing solutions.
@@ -979,5 +979,285 @@ print("\n".join(commands))
 ```
 
 The `get()` method allows the optional description field to be checked without raising a `KeyError`.
+
+</details>
+---
+
+## For Loops and While Loops
+
+### Exercise 1: Generate Configurations for Enabled Interfaces
+
+Given the following data:
+
+```python
+interfaces = [
+    {"name": "Loopback0", "address": "1.1.1.1", "enabled": True},
+    {"name": "Loopback1", "address": "2.2.2.2", "enabled": False},
+    {"name": "Loopback2", "address": "3.3.3.3", "enabled": True}
+]
+```
+
+Generate configurations for enabled interfaces only.
+
+Use a `for` loop and `continue` to skip disabled interfaces.
+
+Expected output:
+
+```text
+interface Loopback0
+ ip address 1.1.1.1 255.255.255.255
+ no shutdown
+interface Loopback2
+ ip address 3.3.3.3 255.255.255.255
+ no shutdown
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+for interface in interfaces:
+    if not interface["enabled"]:
+        continue
+
+    print(f"interface {interface['name']}")
+    print(f" ip address {interface['address']} 255.255.255.255")
+    print(" no shutdown")
+```
+
+</details>
+
+### Exercise 2: Retry a Failed Operation
+
+Given the following list of simulated HTTP response status codes:
+
+```python
+responses = [503, 503, 200, 200]
+```
+
+Use a `while` loop to simulate retrying an API request.
+
+Requirements:
+
+1. Process one response per iteration.
+2. Display the attempt number and status code.
+3. Stop immediately upon receiving a successful HTTP 2xx response.
+4. Make no more than three attempts.
+5. Display whether the request succeeded or failed.
+
+Expected output:
+
+```text
+Attempt 1: 503
+Attempt 2: 503
+Attempt 3: 200
+Request successful
+```
+
+Test your solution again using the following list:
+
+```python
+responses = [503, 503, 503, 200]
+```
+
+Expected output:
+
+```text
+Attempt 1: 503
+Attempt 2: 503
+Attempt 3: 503
+Request failed
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+attempt = 0
+
+while attempt < 3 and attempt < len(responses):
+    status_code = responses[attempt]
+    attempt += 1
+
+    print(f"Attempt {attempt}: {status_code}")
+
+    if 200 <= status_code < 300:
+        print("Request successful")
+        break
+else:
+    print("Request failed")
+```
+
+The loop terminates immediately upon success. The `else` block executes if the loop finishes without executing `break`.
+
+</details>
+
+---
+
+## Functions, Arguments, and Return Values
+
+### Exercise 1: Default Parameter Values
+
+Define a function named `generate_loopback()` that accepts the following parameters:
+
+- Interface number.
+- IP address.
+- Subnet mask, defaulting to `255.255.255.255`.
+
+The function must return a multiline configuration string.
+
+Test the function:
+
+```python
+print(generate_loopback(0, "1.1.1.1"))
+print(generate_loopback(1, "2.2.2.2", mask="255.255.255.0"))
+```
+
+Expected output:
+
+```text
+interface Loopback0
+ ip address 1.1.1.1 255.255.255.255
+ no shutdown
+interface Loopback1
+ ip address 2.2.2.2 255.255.255.0
+ no shutdown
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+def generate_loopback(number, address, mask="255.255.255.255"):
+    return f"""interface Loopback{number}
+ ip address {address} {mask}
+ no shutdown"""
+```
+
+</details>
+
+### Exercise 2: Generate Interface Configurations
+
+Given the following data:
+
+```python
+interfaces = [
+    {
+        "name": "Loopback0",
+        "address": "1.1.1.1",
+        "enabled": True
+    },
+    {
+        "name": "Loopback1",
+        "address": "2.2.2.2",
+        "enabled": False
+    }
+]
+```
+
+Define a function named `generate_interface()` that accepts an interface dictionary and returns a multiline configuration string.
+
+The function must include:
+
+- The interface declaration.
+- The IP address with a /32 subnet mask.
+- `no shutdown` if the interface is enabled.
+- `shutdown` otherwise.
+
+Use a `for` loop to call the function for each interface.
+
+Expected output:
+
+```text
+interface Loopback0
+ ip address 1.1.1.1 255.255.255.255
+ no shutdown
+interface Loopback1
+ ip address 2.2.2.2 255.255.255.255
+ shutdown
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+def generate_interface(interface):
+    commands = [
+        f"interface {interface['name']}",
+        f" ip address {interface['address']} 255.255.255.255"
+    ]
+
+    if interface["enabled"]:
+        commands.append(" no shutdown")
+    else:
+        commands.append(" shutdown")
+
+    return "\n".join(commands)
+
+
+for interface in interfaces:
+    print(generate_interface(interface))
+```
+
+</details>
+
+### Exercise 3: Compare BGP Prefixes
+
+Define a function named `compare_prefixes()` that accepts two collections of prefixes.
+
+The function must return a dictionary containing:
+
+- `missing`: Expected prefixes that were not received.
+- `unexpected`: Received prefixes that were not expected.
+- `common`: Expected prefixes that were received.
+
+Store the prefixes as sorted lists in the returned dictionary.
+
+Use the following data:
+
+```python
+expected = [
+    "10.1.1.0/24",
+    "10.1.2.0/24",
+    "10.1.3.0/24"
+]
+
+received = [
+    "10.1.1.0/24",
+    "10.1.3.0/24",
+    "10.1.4.0/24"
+]
+```
+
+Call the function:
+
+```python
+from pprint import pprint
+
+pprint(compare_prefixes(expected, received))
+```
+
+Expected output:
+
+```text
+{'common': ['10.1.1.0/24', '10.1.3.0/24'],
+ 'missing': ['10.1.2.0/24'],
+ 'unexpected': ['10.1.4.0/24']}
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+def compare_prefixes(expected, received):
+    expected = set(expected)
+    received = set(received)
+
+    return {
+        "missing": sorted(expected - received),
+        "unexpected": sorted(received - expected),
+        "common": sorted(expected & received)
+    }
+```
 
 </details>

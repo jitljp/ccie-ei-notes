@@ -549,8 +549,7 @@
     - [Command-Line Arguments and User Input](infrastructure-automation-and-programmability/foundations/python/arguments.md)
     - [Objects, Attributes, and Methods](infrastructure-automation-and-programmability/foundations/python/objects.md)
     - [Python Debugging and Troubleshooting](infrastructure-automation-and-programmability/foundations/python/debugging.md)
-    - [Python Practice Exercises](infrastructure-automation-and-programmability/foundations/python/exercises.md)
-    - [Daily Python Practice](infrastructure-automation-and-programmability/foundations//python/daily-practice.md)
+    - [Daily Python Practice](infrastructure-automation-and-programmability/foundations/python/daily-practice.md)
 
 - [5.1 Data Encoding Formats](infrastructure-automation-and-programmability/data-encoding/overview.md)
   - [Structured Data, Serialization, and Deserialization](infrastructure-automation-and-programmability/data-encoding/fundamentals.md)

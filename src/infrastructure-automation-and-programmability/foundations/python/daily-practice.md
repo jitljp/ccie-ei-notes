@@ -15,232 +15,6 @@ The objective is to maintain proficiency in the Python skills required for CCIE 
 
 ---
 
-## Syntax and Data Types
-
-### Exercise 1: Correct Syntax Errors
-
-Identify and correct the errors in the following script:
-
-```python
-hostname = "R1
-status = "down"
-
-if status == "down"
-print(hostname)
-    print("Interface is down")
-```
-
-Expected output:
-
-```text
-R1
-Interface is down
-```
-
-<details>
-<summary>Show Solution</summary>
-
-```python
-hostname = "R1"
-status = "down"
-
-if status == "down":
-    print(hostname)
-    print("Interface is down")
-```
-
-</details>
-
-### Exercise 2: Type Conversion
-
-Correct the following script so that it displays `101`.
-
-```python
-vlan_id = "100"
-
-print(vlan_id + 1)
-```
-
-<details>
-<summary>Show Solution</summary>
-
-```python
-vlan_id = "100"
-
-print(int(vlan_id) + 1)
-```
-
-The `int()` function converts the string to an integer before performing addition.
-
-</details>
-
-### Exercise 3: Missing Values
-
-Given the following variables:
-
-```python
-description = None
-packet_loss = 0
-```
-
-Write expressions that determine:
-
-1. Whether `description` is `None`.
-2. Whether `packet_loss` is not `None`.
-3. Whether `packet_loss` is truthy or falsy.
-
-Expected output:
-
-```text
-True
-True
-False
-```
-
-<details>
-<summary>Show Solution</summary>
-
-```python
-print(description is None)
-print(packet_loss is not None)
-print(bool(packet_loss))
-```
-
-Although `0` is falsy, it is not `None`.
-
-</details>
-
----
-
-## Operators and Boolean Logic
-
-### Exercise 1: HTTP Status Code Validation
-
-Given the following variable:
-
-```python
-status_code = 201
-```
-
-Write an expression that evaluates to `True` if the status code belongs to the successful HTTP 2xx category.
-
-Test the expression with the following status codes:
-
-- 200
-- 201
-- 299
-- 300
-- 404
-- 500
-
-<details>
-<summary>Show Solution</summary>
-
-```python
-print(200 <= status_code < 300)
-```
-
-Alternatively:
-
-```python
-print(status_code >= 200 and status_code < 300)
-```
-
-Test all status codes:
-
-```python
-for status_code in [200, 201, 299, 300, 404, 500]:
-    print(status_code, 200 <= status_code < 300)
-```
-
-Output:
-
-```text
-200 True
-201 True
-299 True
-300 False
-404 False
-500 False
-```
-
-</details>
-
-### Exercise 2: Correct a Logical Expression
-
-The following script is intended to determine whether the hostname is `R1` or `R2`.
-
-```python
-hostname = "R3"
-
-if hostname == "R1" or "R2":
-    print("Target device")
-```
-
-Correct the conditional expression.
-
-Try to produce two different valid solutions.
-
-<details>
-<summary>Show Solution</summary>
-
-Solution 1:
-
-```python
-if hostname == "R1" or hostname == "R2":
-    print("Target device")
-```
-
-Solution 2:
-
-```python
-if hostname in ("R1", "R2"):
-    print("Target device")
-```
-
-The original expression is always truthy because `"R2"` is a nonempty string.
-
-</details>
-
-### Exercise 3: Interface Verification
-
-Given the following variables:
-
-```python
-admin_status = "up"
-oper_status = "down"
-maintenance_mode = False
-```
-
-Write an expression that evaluates to `True` only if all of the following conditions are satisfied:
-
-- The interface is administratively up.
-- The interface is operationally down.
-- The device is not in maintenance mode.
-
-<details>
-<summary>Show Solution</summary>
-
-```python
-failure = (
-    admin_status == "up"
-    and oper_status == "down"
-    and not maintenance_mode
-)
-
-print(failure)
-```
-
-Output:
-
-```text
-True
-```
-
-</details>
-
----
-
 ## Strings
 
 ### Exercise 1: Normalize a MAC Address
@@ -1259,5 +1033,397 @@ def compare_prefixes(expected, received):
         "common": sorted(expected & received)
     }
 ```
+
+</details>
+
+---
+
+## Reading and Writing Files
+
+### Exercise 1: Generate and Save Configurations
+
+Given the following dictionary:
+
+```python
+loopbacks = {
+    0: "1.1.1.1",
+    1: "2.2.2.2",
+    2: "3.3.3.3"
+}
+```
+
+Write a script that performs the following tasks:
+
+1. Define a function that accepts a loopback interface number and IP address.
+2. Return the corresponding interface configuration as a string.
+3. Generate a configuration for each dictionary entry.
+4. Save all configurations to a file named `loopbacks.txt`.
+
+Expected file contents:
+
+```text
+interface Loopback0
+ ip address 1.1.1.1 255.255.255.255
+ no shutdown
+interface Loopback1
+ ip address 2.2.2.2 255.255.255.255
+ no shutdown
+interface Loopback2
+ ip address 3.3.3.3 255.255.255.255
+ no shutdown
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+def generate_loopback(number, address):
+    return f"""interface Loopback{number}
+ ip address {address} 255.255.255.255
+ no shutdown"""
+
+
+with open("loopbacks.txt", "w") as f:
+    for number, address in loopbacks.items():
+        config = generate_loopback(number, address)
+        f.write(config + "\n")
+```
+
+Alternatively, generate all configuration strings before opening the file:
+
+```python
+configs = []
+
+for number, address in loopbacks.items():
+    configs.append(generate_loopback(number, address))
+
+with open("loopbacks.txt", "w") as f:
+    f.write("\n".join(configs) + "\n")
+```
+
+</details>
+
+### Exercise 2: Process CLI Output from a File
+
+Create a file named `interfaces.txt` containing the following simplified CLI output:
+
+```text
+Interface          Status
+GigabitEthernet1   up
+GigabitEthernet2   down
+GigabitEthernet3   up
+Loopback0          down
+```
+
+Write a script that performs the following tasks:
+
+1. Read the contents of `interfaces.txt`.
+2. Skip the header line.
+3. Identify interfaces whose status is `down`.
+4. Write the names of those interfaces to a file named `failed-interfaces.txt`, one per line.
+
+Expected contents of `failed-interfaces.txt`:
+
+```text
+GigabitEthernet2
+Loopback0
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+with open("interfaces.txt", "r") as f:
+    lines = f.read().splitlines()
+
+failed = []
+
+for line in lines[1:]:
+    interface, status = line.split()
+
+    if status == "down":
+        failed.append(interface)
+
+with open("failed-interfaces.txt", "w") as f:
+    for interface in failed:
+        f.write(interface + "\n")
+```
+
+Alternatively, write the results using `join()`:
+
+```python
+with open("failed-interfaces.txt", "w") as f:
+    if failed:
+        f.write("\n".join(failed) + "\n")
+```
+
+</details>
+
+---
+
+## Exceptions and Error Handling
+
+### Exercise 1: Validate VLAN IDs
+
+Given the following list:
+
+```python
+vlans = ["10", "20", "abc", "5000", "30"]
+```
+
+Write a script that performs the following tasks:
+
+1. Iterate over the list.
+2. Attempt to convert each VLAN ID to an integer.
+3. Handle any `ValueError` exceptions.
+4. Reject VLAN IDs outside the range 1 through 4094.
+5. Continue processing the remaining VLAN IDs if an invalid value is encountered.
+
+Expected output:
+
+```text
+VLAN 10: Valid
+VLAN 20: Valid
+VLAN abc: Invalid format
+VLAN 5000: Out of range
+VLAN 30: Valid
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+for vlan in vlans:
+    try:
+        vlan_id = int(vlan)
+    except ValueError:
+        print(f"VLAN {vlan}: Invalid format")
+        continue
+
+    if 1 <= vlan_id <= 4094:
+        print(f"VLAN {vlan_id}: Valid")
+    else:
+        print(f"VLAN {vlan_id}: Out of range")
+```
+
+Placing the `try`/`except` structure inside the loop allows processing to continue when an invalid value is encountered.
+
+The `continue` statement skips the remaining statements in the current iteration.
+
+</details>
+
+### Exercise 2: Process an Incomplete Device Inventory
+
+Given the following list of dictionaries:
+
+```python
+devices = [
+    {"hostname": "R1", "address": "192.168.1.1"},
+    {"hostname": "R2"},
+    {"hostname": "R3", "address": "192.168.1.3"},
+    {"hostname": "R4"},
+    {"hostname": "R5", "address": "192.168.1.5"}
+]
+```
+
+Write a script that performs the following tasks:
+
+1. Iterate over the devices.
+2. Attempt to access each device's address.
+3. Handle any `KeyError` exceptions.
+4. Display an appropriate error message if the address is missing.
+5. Continue processing the remaining devices.
+6. Display the total number of devices with missing addresses.
+
+Expected output:
+
+```text
+R1: 192.168.1.1
+R2: Address missing
+R3: 192.168.1.3
+R4: Address missing
+R5: 192.168.1.5
+Missing addresses: 2
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+missing = 0
+
+for device in devices:
+    hostname = device["hostname"]
+
+    try:
+        address = device["address"]
+    except KeyError:
+        print(f"{hostname}: Address missing")
+        missing += 1
+        continue
+
+    print(f"{hostname}: {address}")
+
+print(f"Missing addresses: {missing}")
+```
+
+Alternatively, use an `else` block instead of `continue`:
+
+```python
+missing = 0
+
+for device in devices:
+    hostname = device["hostname"]
+
+    try:
+        address = device["address"]
+    except KeyError:
+        print(f"{hostname}: Address missing")
+        missing += 1
+    else:
+        print(f"{hostname}: {address}")
+
+print(f"Missing addresses: {missing}")
+```
+
+The `else` block executes only if the `try` block completes normally.
+
+This particular problem could also be solved using the dictionary `get()` method or the `in` operator without exception handling.
+
+</details>
+
+---
+
+## Command-Line Arguments and User Input
+
+### Exercise 1: Generate a Loopback Configuration
+
+Create a script named `loopback.py` that accepts two command-line arguments:
+
+- Loopback interface number.
+- IP address.
+
+The script must:
+
+1. Verify that exactly two user-supplied arguments were provided.
+2. Display a usage message and exit with status 1 if the argument count is incorrect.
+3. Convert the interface number to an integer.
+4. Handle invalid integer values.
+5. Generate the corresponding loopback interface configuration.
+
+Execute the script:
+
+```bash
+python3 loopback.py 0 1.1.1.1
+```
+
+Expected output:
+
+```text
+interface Loopback0
+ ip address 1.1.1.1 255.255.255.255
+ no shutdown
+```
+
+Also test the script using the following commands:
+
+```bash
+python3 loopback.py 0
+python3 loopback.py abc 1.1.1.1
+```
+
+Verify the exit status after each execution:
+
+```bash
+echo $?
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+import sys
+
+if len(sys.argv) != 3:
+    print("Usage: python3 loopback.py <number> <address>")
+    sys.exit(1)
+
+try:
+    number = int(sys.argv[1])
+except ValueError:
+    print("Invalid interface number")
+    sys.exit(1)
+
+address = sys.argv[2]
+
+print(f"""interface Loopback{number}
+ ip address {address} 255.255.255.255
+ no shutdown""")
+```
+
+The script name is included in `sys.argv`, so exactly two user-supplied arguments result in a list containing three elements.
+
+All command-line arguments are strings.
+
+The `sys.exit(1)` function terminates the script with a nonzero exit status.
+
+</details>
+
+### Exercise 2: Generate a VLAN Configuration
+
+Write a script that performs the following tasks:
+
+1. Prompt the user to enter a VLAN ID.
+2. Convert the VLAN ID to an integer.
+3. Handle invalid integer values.
+4. Reject VLAN IDs outside the range 1 through 4094.
+5. Prompt the user to enter a VLAN name.
+6. Generate the corresponding VLAN configuration.
+
+Example execution:
+
+```text
+Enter VLAN ID: 100
+Enter VLAN name: USERS
+vlan 100
+ name USERS
+```
+
+Test your solution again using the following VLAN IDs:
+
+- `abc`
+- `0`
+- `4095`
+- `200`
+
+The script should terminate with exit status 1 if an invalid VLAN ID is entered.
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+import sys
+
+try:
+    vlan = int(input("Enter VLAN ID: "))
+except ValueError:
+    print("Invalid VLAN ID")
+    sys.exit(1)
+
+if not 1 <= vlan <= 4094:
+    print("VLAN ID out of range")
+    sys.exit(1)
+
+name = input("Enter VLAN name: ")
+
+print(f"""vlan {vlan}
+ name {name}""")
+```
+
+The `input()` function always returns a string.
+
+The `int()` function converts the string to an integer, raising a `ValueError` if the conversion fails.
+
+The chained comparison `1 <= vlan <= 4094` verifies that the VLAN ID is within the required range.
 
 </details>

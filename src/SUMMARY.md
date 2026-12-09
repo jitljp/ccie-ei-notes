@@ -567,8 +567,7 @@
     - [Parsing and Generating XML with Python](infrastructure-automation-and-programmability/data-encoding/xml/python-xml.md)
 
   - [5.1.c YAML](infrastructure-automation-and-programmability/data-encoding/yaml/overview.md)
-    - [YAML Syntax, Scalars, Sequences, and Mappings](infrastructure-automation-and-programmability/data-encoding/yaml/syntax.md)
-    - [YAML Multiline Strings, Anchors, and Aliases](infrastructure-automation-and-programmability/data-encoding/yaml/advanced-syntax.md)
+    - [YAML Syntax and Data Structures](infrastructure-automation-and-programmability/data-encoding/yaml/syntax.md)
     - [Reading and Writing YAML with PyYAML](infrastructure-automation-and-programmability/data-encoding/yaml/python-yaml.md)
 
   - [5.1.d Jinja](infrastructure-automation-and-programmability/data-encoding/jinja/overview.md)

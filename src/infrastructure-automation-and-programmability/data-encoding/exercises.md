@@ -553,3 +553,190 @@ This demonstrates the read, modify, and write workflow commonly used when manipu
 The `json.tool` utility verifies that Python can successfully decode the resulting JSON document.
 
 </details>
+
+---
+
+## XML
+
+### Exercise 1: Extract Interface Information
+
+Given the following XML data:
+
+```python
+xml_data = """
+<device platform="iosxe">
+  <hostname>R1</hostname>
+  <interfaces>
+    <interface>
+      <name>GigabitEthernet1</name>
+      <enabled>true</enabled>
+      <mtu>1500</mtu>
+    </interface>
+    <interface>
+      <name>GigabitEthernet2</name>
+      <enabled>false</enabled>
+      <mtu>9000</mtu>
+    </interface>
+    <interface>
+      <name>GigabitEthernet3</name>
+      <enabled>true</enabled>
+      <mtu>9000</mtu>
+    </interface>
+  </interfaces>
+</device>
+"""
+```
+
+Perform the following tasks:
+
+1. Parse the XML string.
+2. Display the hostname.
+3. Display the platform attribute.
+4. Display the name and MTU of each enabled interface.
+5. Count the number of enabled interfaces.
+
+Expected output:
+
+```text
+Hostname: R1
+Platform: iosxe
+
+Enabled interfaces:
+GigabitEthernet1: 1500
+GigabitEthernet3: 9000
+
+Total enabled interfaces: 2
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+import xml.etree.ElementTree as ET
+
+root = ET.fromstring(xml_data)
+
+print(f"Hostname: {root.findtext('hostname')}")
+print(f"Platform: {root.get('platform')}")
+
+interfaces = root.findall(".//interface[enabled='true']")
+
+print("\nEnabled interfaces:")
+
+for interface in interfaces:
+    name = interface.findtext("name")
+    mtu = interface.findtext("mtu")
+
+    print(f"{name}: {mtu}")
+
+print(f"\nTotal enabled interfaces: {len(interfaces)}")
+```
+
+</details>
+
+### Exercise 2: Parse a NETCONF Reply
+
+Given the following simplified NETCONF reply:
+
+```python
+xml_data = """
+<rpc-reply xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+  <data>
+    <interfaces xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces">
+      <interface>
+        <name>GigabitEthernet1</name>
+        <enabled>true</enabled>
+      </interface>
+      <interface>
+        <name>GigabitEthernet2</name>
+        <enabled>false</enabled>
+      </interface>
+    </interfaces>
+  </data>
+</rpc-reply>
+"""
+```
+
+Perform the following tasks:
+
+1. Parse the XML string.
+2. Create a namespace dictionary containing both namespaces.
+3. Locate all interface elements.
+4. Display the name and administrative state of each interface.
+
+Expected output:
+
+```text
+GigabitEthernet1: true
+GigabitEthernet2: false
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+import xml.etree.ElementTree as ET
+
+root = ET.fromstring(xml_data)
+
+namespaces = {
+    "nc": "urn:ietf:params:xml:ns:netconf:base:1.0",
+    "if": "urn:ietf:params:xml:ns:yang:ietf-interfaces"
+}
+
+interfaces = root.findall(
+    "nc:data/if:interfaces/if:interface",
+    namespaces=namespaces
+)
+
+for interface in interfaces:
+    name = interface.findtext(
+        "if:name", namespaces=namespaces
+    )
+
+    enabled = interface.findtext(
+        "if:enabled", namespaces=namespaces
+    )
+
+    print(f"{name}: {enabled}")
+```
+
+</details>
+
+### Exercise 3: Generate an XML Payload
+
+Given the following Python variables:
+
+```python
+interface = "GigabitEthernet1"
+description = "WAN Interface"
+```
+
+Generate the following XML payload using a multiline f-string:
+
+```xml
+<interfaces xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces">
+  <interface>
+    <name>GigabitEthernet1</name>
+    <description>WAN Interface</description>
+  </interface>
+</interfaces>
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+payload = f"""
+<interfaces xmlns="urn:ietf:params:xml:ns:yang:ietf-interfaces">
+  <interface>
+    <name>{interface}</name>
+    <description>{description}</description>
+  </interface>
+</interfaces>
+"""
+
+print(payload)
+```
+
+</details>

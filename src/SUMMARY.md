@@ -477,6 +477,22 @@
 
 - [4.5 Network Services](infrastructure-security-and-services/network-services/overview.md)
 
+  - [4.5.a First-Hop Redundancy Protocols](infrastructure-security-and-services/network-services/fhrp/overview.md)
+
+    - [4.5.a (i) HSRP, VRRP](infrastructure-security-and-services/network-services/fhrp/hsrp-vrrp/overview.md)
+      - [HSRP Operation and Configuration](infrastructure-security-and-services/network-services/fhrp/hsrp-vrrp/hsrp.md)
+      - [VRRP Operation and Configuration](infrastructure-security-and-services/network-services/fhrp/hsrp-vrrp/vrrp.md)
+      - [Object Tracking and Conditional Failover](infrastructure-security-and-services/network-services/fhrp/hsrp-vrrp/tracking.md)
+      - [Load Sharing Using Multiple FHRP Groups](infrastructure-security-and-services/network-services/fhrp/hsrp-vrrp/load-sharing.md)
+      - [HSRP Multiple Group Optimization (MGO)](infrastructure-security-and-services/network-services/fhrp/hsrp-vrrp/mgo.md)
+      - [Virtual Router Redundancy Service (VRRS)](infrastructure-security-and-services/network-services/fhrp/hsrp-vrrp/vrrs.md)
+      - [HSRP for IPv6](infrastructure-security-and-services/network-services/fhrp/hsrp-vrrp/hsrp-ipv6.md)
+      - [VRRP for IPv6](infrastructure-security-and-services/network-services/fhrp/hsrp-vrrp/vrrp-ipv6.md)
+
+    - [4.5.a (ii) Redundancy Using IPv6 RS/RA](infrastructure-security-and-services/network-services/fhrp/rs-ra/overview.md)
+      - [IPv6 Default Router Discovery and Selection](infrastructure-security-and-services/network-services/fhrp/rs-ra/router-discovery.md)
+      - [Router Advertisement Tuning and Failover](infrastructure-security-and-services/network-services/fhrp/rs-ra/failover.md)
+
   - [4.5.d IPv4 Network Address Translation](infrastructure-security-and-services/network-services/nat/overview.md)
     - [NAT Address Terminology and Translation Types](infrastructure-security-and-services/network-services/nat/terminology.md)
     - [NAT Packet Processing and Order of Operations](infrastructure-security-and-services/network-services/nat/order-of-operations.md)

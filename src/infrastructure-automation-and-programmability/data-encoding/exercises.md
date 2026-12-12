@@ -740,3 +740,196 @@ print(payload)
 ```
 
 </details>
+
+---
+
+## YAML
+
+### Exercise 1: Deserialize and Extract YAML Data
+
+Given the following YAML string:
+
+```python
+yaml_data = """
+hostname: R1
+interfaces:
+  - name: GigabitEthernet1
+    mtu: 1500
+    enabled: true
+  - name: GigabitEthernet2
+    mtu: 1500
+    enabled: false
+  - name: GigabitEthernet3
+    mtu: 9000
+    enabled: true
+"""
+```
+
+Perform the following tasks:
+
+1. Deserialize the YAML string into a Python object.
+2. Display the hostname.
+3. Display the name and MTU of each enabled interface.
+4. Display the total number of enabled interfaces.
+
+Expected output:
+
+```text
+Hostname: R1
+GigabitEthernet1: 1500
+GigabitEthernet3: 9000
+Total enabled interfaces: 2
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+import yaml
+
+device = yaml.safe_load(yaml_data)
+
+print(f"Hostname: {device['hostname']}")
+
+count = 0
+
+for interface in device["interfaces"]:
+    if interface["enabled"]:
+        print(f"{interface['name']}: {interface['mtu']}")
+        count += 1
+
+print(f"Total enabled interfaces: {count}")
+```
+
+</details>
+
+### Exercise 2: Serialize Configuration Parameters
+
+Create a Python dictionary containing the following configuration parameters:
+
+| Key | Value |
+|---|---|
+| `hostname` | R1 |
+| `loopback_ip` | 1.1.1.1 |
+| `ospf_process_id` | 1 (integer) |
+| `ospf_enabled` | True (Boolean) |
+| `networks` | A list containing `10.0.12.0/24` and `10.0.13.0/24` |
+
+Perform the following tasks:
+
+1. Serialize the dictionary into a YAML string, preserving the insertion order of keys.
+2. Display the YAML string.
+3. Deserialize the string into a new Python object.
+4. Compare the new object to the original dictionary and display the result.
+
+Expected output:
+
+```text
+hostname: R1
+loopback_ip: 1.1.1.1
+ospf_process_id: 1
+ospf_enabled: true
+networks:
+- 10.0.12.0/24
+- 10.0.13.0/24
+True
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+import yaml
+
+data = {
+    "hostname": "R1",
+    "loopback_ip": "1.1.1.1",
+    "ospf_process_id": 1,
+    "ospf_enabled": True,
+    "networks": ["10.0.12.0/24", "10.0.13.0/24"]
+}
+
+encoded = yaml.safe_dump(data, sort_keys=False)
+print(encoded, end="")
+
+decoded = yaml.safe_load(encoded)
+print(decoded == data)
+```
+
+</details>
+
+### Exercise 3: Update a YAML Inventory File
+
+Create a file named `inventory.yaml` containing the following data:
+
+```yaml
+devices:
+  - hostname: R1
+    management_ip: 192.168.1.1
+    site: HQ
+  - hostname: R2
+    management_ip: 192.168.1.2
+    site: HQ
+```
+
+Perform the following tasks:
+
+1. Load the YAML file into a Python object.
+2. Change R2's site to `Branch`.
+3. Add a device named `R3` with management IP `192.168.1.3` and site `Branch`.
+4. Write the modified data to `updated-inventory.yaml`, preserving the insertion order of keys.
+5. Read the new file and display the hostname of each device at the Branch site.
+
+Expected contents of `updated-inventory.yaml`:
+
+```yaml
+devices:
+- hostname: R1
+  management_ip: 192.168.1.1
+  site: HQ
+- hostname: R2
+  management_ip: 192.168.1.2
+  site: Branch
+- hostname: R3
+  management_ip: 192.168.1.3
+  site: Branch
+```
+
+Expected script output:
+
+```text
+R2
+R3
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+import yaml
+
+with open("inventory.yaml", "r", encoding="utf-8") as f:
+    inventory = yaml.safe_load(f)
+
+for device in inventory["devices"]:
+    if device["hostname"] == "R2":
+        device["site"] = "Branch"
+
+inventory["devices"].append({
+    "hostname": "R3",
+    "management_ip": "192.168.1.3",
+    "site": "Branch"
+})
+
+with open("updated-inventory.yaml", "w", encoding="utf-8") as f:
+    yaml.safe_dump(inventory, f, sort_keys=False)
+
+with open("updated-inventory.yaml", "r", encoding="utf-8") as f:
+    updated = yaml.safe_load(f)
+
+for device in updated["devices"]:
+    if device["site"] == "Branch":
+        print(device["hostname"])
+```
+
+</details>

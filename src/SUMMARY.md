@@ -590,7 +590,6 @@
     - [Jinja2 Templates, Variables, and Expressions](infrastructure-automation-and-programmability/data-encoding/jinja/variables.md)
     - [Conditional Statements and Loops](infrastructure-automation-and-programmability/data-encoding/jinja/control-structures.md)
     - [Filters, Tests, and Default Values](infrastructure-automation-and-programmability/data-encoding/jinja/filters-tests.md)
-    - [Whitespace Control and Template Formatting](infrastructure-automation-and-programmability/data-encoding/jinja/whitespace.md)
     - [Rendering Jinja2 Templates with Python](infrastructure-automation-and-programmability/data-encoding/jinja/python-jinja.md)
     - [Generating IOS XE Configurations with YAML and Jinja2](infrastructure-automation-and-programmability/data-encoding/jinja/configuration-generation.md)
 

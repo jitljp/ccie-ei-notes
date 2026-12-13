@@ -933,3 +933,246 @@ for device in updated["devices"]:
 ```
 
 </details>
+
+---
+
+## Jinja
+
+Use the following Python script to render the templates in these exercises. Save the input data as `data.yaml` and the template as `template.j2`.
+
+```python
+import yaml
+from jinja2 import Template
+
+with open("data.yaml") as f:
+    data = yaml.safe_load(f)
+
+with open("template.j2") as f:
+    template = Template(f.read(), trim_blocks=True, lstrip_blocks=True)
+
+print(template.render(**data))
+```
+
+### Exercise 1: Expressions and Variable Assignment
+
+Given the following YAML data:
+
+```yaml
+site:
+  name: SAPPORO
+  id: 10
+router_id: 2
+base_asn: 65000
+base_vlan: 100
+```
+
+Write a Jinja2 template that performs the following tasks:
+
+1. Generate the hostname using the site name and router ID.
+2. Calculate the BGP ASN by adding the site ID to the base ASN.
+3. Calculate the VLAN ID by adding the site ID to the base VLAN ID.
+4. Assign the calculated ASN and VLAN ID to variables using `set`.
+5. Generate the configuration shown below.
+
+Expected output:
+
+```text
+hostname SAPPORO-R2
+!
+vlan 110
+ name SAPPORO
+!
+router bgp 65010
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```jinja2
+{% set asn = base_asn + site.id %}
+{% set vlan_id = base_vlan + site.id %}
+hostname {{ site.name }}-R{{ router_id }}
+!
+vlan {{ vlan_id }}
+ name {{ site.name }}
+!
+router bgp {{ asn }}
+```
+
+</details>
+
+### Exercise 2: Inline Conditional Expressions
+
+Given the following YAML data:
+
+```yaml
+interface:
+  name: GigabitEthernet1
+  description: WAN Link
+  enabled: false
+  mtu: 1500
+```
+
+Write a Jinja2 template that generates the interface configuration.
+
+Use an inline conditional expression to generate either `shutdown` or `no shutdown` based on the value of `enabled`.
+
+Expected output:
+
+```text
+interface GigabitEthernet1
+ description WAN Link
+ mtu 1500
+ shutdown
+```
+
+Modify the YAML data so that `enabled` is `true` and verify that the template generates `no shutdown` instead.
+
+<details>
+<summary>Show Solution</summary>
+
+```jinja2
+interface {{ interface.name }}
+ description {{ interface.description }}
+ mtu {{ interface.mtu }}
+ {{ "no shutdown" if interface.enabled else "shutdown" }}
+```
+
+</details>
+
+### Exercise 3: Generate a BGP Configuration
+
+Given the following YAML data:
+
+```yaml
+bgp:
+  asn: 65000
+  router_id: 1.1.1.1
+  neighbors:
+    192.168.12.2:
+      remote_as: 65002
+      description: R2
+    192.168.13.3:
+      remote_as: 65003
+      description: R3
+  networks:
+    - prefix: 10.0.1.0
+      mask: 255.255.255.0
+    - prefix: 10.0.2.0
+      mask: 255.255.255.0
+```
+
+Write a Jinja2 template that performs the following tasks:
+
+1. Configure the BGP ASN and router ID.
+2. Iterate over the neighbor dictionary using `items()`.
+3. Configure each neighbor's remote AS and description.
+4. Activate each neighbor under the IPv4 unicast address family.
+5. Advertise all listed networks under the address family.
+
+Expected output:
+
+```text
+router bgp 65000
+ bgp router-id 1.1.1.1
+ no bgp default ipv4-unicast
+ neighbor 192.168.12.2 remote-as 65002
+ neighbor 192.168.12.2 description R2
+ neighbor 192.168.13.3 remote-as 65003
+ neighbor 192.168.13.3 description R3
+ address-family ipv4 unicast
+  neighbor 192.168.12.2 activate
+  neighbor 192.168.13.3 activate
+  network 10.0.1.0 mask 255.255.255.0
+  network 10.0.2.0 mask 255.255.255.0
+ exit-address-family
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```jinja2
+router bgp {{ bgp.asn }}
+ bgp router-id {{ bgp.router_id }}
+ no bgp default ipv4-unicast
+{% for address, neighbor in bgp.neighbors.items() %}
+ neighbor {{ address }} remote-as {{ neighbor.remote_as }}
+ neighbor {{ address }} description {{ neighbor.description }}
+{% endfor %}
+ address-family ipv4 unicast
+{% for address in bgp.neighbors %}
+  neighbor {{ address }} activate
+{% endfor %}
+{% for network in bgp.networks %}
+  network {{ network.prefix }} mask {{ network.mask }}
+{% endfor %}
+ exit-address-family
+```
+
+</details>
+
+### Exercise 4: Generate an Extended ACL
+
+Given the following YAML data:
+
+```yaml
+acl:
+  name: WAN-IN
+  entries:
+    - action: permit
+      protocol: tcp
+      source: any
+      destination: host 192.168.1.10
+      port: 443
+    - action: permit
+      protocol: icmp
+      source: any
+      destination: any
+      port: null
+    - action: deny
+      protocol: ip
+      source: any
+      destination: any
+      port: null
+```
+
+Write a Jinja2 template that performs the following tasks:
+
+1. Generate the named extended ACL.
+2. Iterate over the ACL entries.
+3. Generate sequence numbers starting at 10 and incrementing by 10.
+4. Include `eq` and the destination port only if a port is specified.
+
+Expected output:
+
+```text
+ip access-list extended WAN-IN
+ 10 permit tcp any host 192.168.1.10 eq 443
+ 20 permit icmp any any
+ 30 deny ip any any
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```jinja2
+ip access-list extended {{ acl.name }}
+{% for entry in acl.entries %}
+ {{ loop.index * 10 }} {{ entry.action }} {{ entry.protocol }} {{ entry.source }} {{ entry.destination }}{{ " eq " ~ entry.port if entry.port is not none else "" }}
+{% endfor %}
+```
+
+Alternatively, a conditional statement can be used within the same line:
+
+```jinja2
+ip access-list extended {{ acl.name }}
+{% for entry in acl.entries %}
+ {{ loop.index * 10 }} {{ entry.action }} {{ entry.protocol }} {{ entry.source }} {{ entry.destination }}{% if entry.port is not none %} eq {{ entry.port }}{% endif %}{{ "\n" -}}
+{% endfor %}
+```
+
+The explicit newline ends each ACL entry, and the `-}}` delimiter removes the following template whitespace to avoid an extra blank line.
+
+The `none` test checks whether a value is null.
+
+</details>

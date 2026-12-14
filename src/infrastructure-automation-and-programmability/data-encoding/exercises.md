@@ -1176,3 +1176,314 @@ The explicit newline ends each ACL entry, and the `-}}` delimiter removes the fo
 The `none` test checks whether a value is null.
 
 </details>
+
+### Exercise 5: Generate Trunk Interface Configurations
+
+Given the following YAML data:
+
+```yaml
+interfaces:
+  - name: GigabitEthernet1/0/1
+    description: uplink to sw2
+    allowed_vlans: [30, 10, 20]
+    native_vlan: 999
+  - name: GigabitEthernet1/0/2
+    description: uplink to sw3
+    allowed_vlans: [40, 10, 20]
+```
+
+Write a Jinja2 template that performs the following tasks:
+
+1. Iterate over all interfaces.
+2. Convert each interface description to uppercase.
+3. Sort the allowed VLANs and combine them into a comma-separated string.
+4. Use VLAN 1 as the native VLAN if no native VLAN is specified.
+5. Enable each interface.
+
+Expected output:
+
+```text
+interface GigabitEthernet1/0/1
+ description UPLINK TO SW2
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30
+ switchport trunk native vlan 999
+ no shutdown
+!
+interface GigabitEthernet1/0/2
+ description UPLINK TO SW3
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,40
+ switchport trunk native vlan 1
+ no shutdown
+!
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```jinja2
+{% for interface in interfaces %}
+interface {{ interface.name }}
+ description {{ interface.description | upper }}
+ switchport mode trunk
+ switchport trunk allowed vlan {{ interface.allowed_vlans | sort | join(",") }}
+ switchport trunk native vlan {{ interface.native_vlan | default(1) }}
+ no shutdown
+!
+{% endfor %}
+```
+
+</details>
+
+### Exercise 6: Handle Optional Interface Parameters
+
+Given the following YAML data:
+
+```yaml
+interfaces:
+  - name: GigabitEthernet1
+    description: WAN Link
+    mtu: 9000
+    enabled: true
+  - name: GigabitEthernet2
+    description: null
+    enabled: false
+  - name: GigabitEthernet3
+```
+
+Write a Jinja2 template that performs the following tasks:
+
+1. Iterate over all interfaces.
+2. Include a description command only if the description is defined and is not null.
+3. Include an MTU command only if the MTU is defined.
+4. Generate `shutdown` or `no shutdown` based on the `enabled` value.
+5. If `enabled` is undefined, assume that the interface should be shut down.
+
+Expected output:
+
+```text
+interface GigabitEthernet1
+ description WAN Link
+ mtu 9000
+ no shutdown
+!
+interface GigabitEthernet2
+ shutdown
+!
+interface GigabitEthernet3
+ shutdown
+!
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```jinja2
+{% for interface in interfaces %}
+interface {{ interface.name }}
+{% if interface.description is defined and interface.description is not none %}
+ description {{ interface.description }}
+{% endif %}
+{% if interface.mtu is defined %}
+ mtu {{ interface.mtu }}
+{% endif %}
+ {{ "no shutdown" if interface.enabled | default(false) else "shutdown" }}
+!
+{% endfor %}
+```
+
+The `defined` test prevents missing configuration parameters from generating incomplete commands.
+
+The `none` test prevents null descriptions from being rendered.
+
+The `default(false)` filter treats an undefined `enabled` value as false.
+
+</details>
+
+### Exercise 7: Render a Template from a String
+
+For Exercises 7 and 8, write your own Python rendering scripts rather than using the shared script at the beginning of this section.
+
+Write a Python script containing the following dictionary:
+
+```python
+device = {
+    "hostname": "R1",
+    "asn": 65001,
+    "router_id": "1.1.1.1",
+    "neighbors": [
+        {
+            "address": "192.168.12.2",
+            "remote_as": 65002
+        },
+        {
+            "address": "192.168.13.3",
+            "remote_as": 65003
+        }
+    ]
+}
+```
+
+Perform the following tasks:
+
+1. Import the `Template` class.
+2. Define a Jinja2 template using a multiline string.
+3. Enable `trim_blocks` and `lstrip_blocks`.
+4. Render the template using the dictionary.
+5. Display the generated configuration.
+
+Expected output:
+
+```text
+hostname R1
+!
+router bgp 65001
+ bgp router-id 1.1.1.1
+ no bgp default ipv4-unicast
+ neighbor 192.168.12.2 remote-as 65002
+ neighbor 192.168.13.3 remote-as 65003
+ address-family ipv4 unicast
+  neighbor 192.168.12.2 activate
+  neighbor 192.168.13.3 activate
+ exit-address-family
+```
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+from jinja2 import Template
+
+template_text = """hostname {{ hostname }}
+!
+router bgp {{ asn }}
+ bgp router-id {{ router_id }}
+ no bgp default ipv4-unicast
+{% for neighbor in neighbors %}
+ neighbor {{ neighbor.address }} remote-as {{ neighbor.remote_as }}
+{% endfor %}
+ address-family ipv4 unicast
+{% for neighbor in neighbors %}
+  neighbor {{ neighbor.address }} activate
+{% endfor %}
+ exit-address-family"""
+
+template = Template(
+    template_text,
+    trim_blocks=True,
+    lstrip_blocks=True
+)
+
+configuration = template.render(**device)
+
+print(configuration)
+```
+
+</details>
+
+### Exercise 8: Load a Template Using an Environment
+
+Create the following directory structure:
+
+```text
+project/
+├── generate.py
+└── templates/
+    └── switch.j2
+```
+
+Create `templates/switch.j2` with the following contents:
+
+```jinja2
+hostname {{ hostname }}
+!
+{% for vlan in vlans %}
+vlan {{ vlan.id }}
+ name {{ vlan.name }}
+!
+{% endfor %}
+```
+
+Use the following Python dictionary:
+
+```python
+device = {
+    "hostname": "SW1",
+    "vlans": [
+        {"id": 10, "name": "USERS"},
+        {"id": 20, "name": "SERVERS"},
+        {"id": 30, "name": "MANAGEMENT"}
+    ]
+}
+```
+
+Write a Python script that performs the following tasks:
+
+1. Create a Jinja2 environment using `FileSystemLoader`.
+2. Configure the environment to search the `templates` directory.
+3. Enable `trim_blocks` and `lstrip_blocks`.
+4. Enable `StrictUndefined`.
+5. Load `switch.j2` using `get_template()`.
+6. Render the template using the dictionary.
+7. Display the rendered configuration.
+8. Save the configuration to `SW1.cfg`, deriving the filename from the hostname.
+
+Run the script from the `project` directory.
+
+Expected output and file contents:
+
+```text
+hostname SW1
+!
+vlan 10
+ name USERS
+!
+vlan 20
+ name SERVERS
+!
+vlan 30
+ name MANAGEMENT
+!
+```
+
+After successfully generating the configuration, remove the `name` key from one of the VLAN dictionaries and execute the script again.
+
+Verify that Jinja2 raises an `UndefinedError`.
+
+<details>
+<summary>Show Solution</summary>
+
+```python
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
+
+env = Environment(
+    loader=FileSystemLoader("templates"),
+    trim_blocks=True,
+    lstrip_blocks=True,
+    undefined=StrictUndefined
+)
+
+template = env.get_template("switch.j2")
+
+configuration = template.render(**device)
+
+print(configuration)
+
+filename = f"{device['hostname']}.cfg"
+
+with open(filename, "w", encoding="utf-8") as f:
+    f.write(configuration)
+```
+
+The rendered configuration already ends with a newline, so `print(configuration, end="")` prevents an additional blank line from being displayed. The configuration file retains its normal trailing newline.
+
+After removing a VLAN's `name` key, the script raises an exception similar to the following:
+
+```text
+jinja2.exceptions.UndefinedError: 'dict object' has no attribute 'name'
+```
+
+The template cannot be rendered because a required value is missing.
+
+</details>

@@ -598,18 +598,15 @@
 - [5.2 Automation and Scripting](infrastructure-automation-and-programmability/automation-scripting/overview.md)
 
   - [5.2.a EEM Applets](infrastructure-automation-and-programmability/automation-scripting/eem/overview.md)
-    - [EEM Architecture, Event Detectors, and Actions](infrastructure-automation-and-programmability/automation-scripting/eem/architecture.md)
     - [Basic EEM Applet Configuration](infrastructure-automation-and-programmability/automation-scripting/eem/basic-configuration.md)
     - [EEM Syslog and CLI Event Detectors](infrastructure-automation-and-programmability/automation-scripting/eem/syslog-cli-events.md)
-    - [EEM Timer, Countdown, and Watchdog Events](infrastructure-automation-and-programmability/automation-scripting/eem/timer-events.md)
-    - [EEM Interface, Track, and SNMP Events](infrastructure-automation-and-programmability/automation-scripting/eem/monitoring-events.md)
-    - [EEM Multiple Event Correlation](infrastructure-automation-and-programmability/automation-scripting/eem/event-correlation.md)
+    - [EEM Timer Events](infrastructure-automation-and-programmability/automation-scripting/eem/timer-events.md)
+    - [EEM Monitoring Events and Event Correlation](infrastructure-automation-and-programmability/automation-scripting/eem/monitoring-events.md)
     - [EEM CLI Actions and Command Output](infrastructure-automation-and-programmability/automation-scripting/eem/cli-actions.md)
     - [EEM Built-In and User-Defined Variables](infrastructure-automation-and-programmability/automation-scripting/eem/variables.md)
     - [EEM Regular Expressions and String Manipulation](infrastructure-automation-and-programmability/automation-scripting/eem/regex.md)
     - [EEM Conditional Logic, Loops, and Arithmetic](infrastructure-automation-and-programmability/automation-scripting/eem/control-structures.md)
-    - [EEM Authorization and Execution Constraints](infrastructure-automation-and-programmability/automation-scripting/eem/authorization-execution.md)
-    - [EEM Applet Configuration Scenarios](infrastructure-automation-and-programmability/automation-scripting/eem/configuration-scenarios.md)
+    - [EEM Authorization, Execution, and Troubleshooting](infrastructure-automation-and-programmability/automation-scripting/eem/authorization-execution.md)
 
   - [5.2.b Guest Shell](infrastructure-automation-and-programmability/automation-scripting/guest-shell/overview.md)
 

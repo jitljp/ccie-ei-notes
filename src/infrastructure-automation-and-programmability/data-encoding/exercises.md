@@ -1487,3 +1487,179 @@ jinja2.exceptions.UndefinedError: 'dict object' has no attribute 'name'
 The template cannot be rendered because a required value is missing.
 
 </details>
+
+### Exercise 9: Generate OSPF Configurations for Multiple Routers
+
+Create a file named `devices.yaml` containing the following data:
+
+```yaml
+devices:
+  - hostname: R1
+    ospf:
+      process_id: 1
+      router_id: 1.1.1.1
+      networks:
+        - address: 192.168.12.0
+          wildcard: 0.0.0.255
+          area: 0
+        - address: 1.1.1.1
+          wildcard: 0.0.0.0
+          area: 0
+      passive_interfaces:
+        - Loopback0
+
+  - hostname: R2
+    ospf:
+      process_id: 1
+      router_id: 2.2.2.2
+      networks:
+        - address: 192.168.12.0
+          wildcard: 0.0.0.255
+          area: 0
+        - address: 192.168.23.0
+          wildcard: 0.0.0.255
+          area: 1
+
+  - hostname: R3
+    ospf:
+      process_id: 10
+      router_id: 3.3.3.3
+      networks:
+        - address: 192.168.23.0
+          wildcard: 0.0.0.255
+          area: 1
+        - address: 3.3.3.3
+          wildcard: 0.0.0.0
+          area: 1
+      passive_interfaces:
+        - Loopback0
+```
+
+Perform the following tasks:
+
+1. Create a Jinja2 template named `ospf.j2`.
+2. Generate the hostname, OSPF process ID, and router ID.
+3. Generate a `network` statement for every network.
+4. Generate a `passive-interface` command for every listed passive interface.
+5. Handle routers for which `passive_interfaces` is undefined.
+6. Create a Python script named `generate.py`.
+7. Load the YAML data and Jinja2 template.
+8. Enable `trim_blocks`, `lstrip_blocks`, and `StrictUndefined`.
+9. Generate a separate configuration file for each router.
+
+Use either the `Template` or `Environment` approach.
+
+Expected contents of `R1.cfg`:
+
+```text
+hostname R1
+!
+router ospf 1
+ router-id 1.1.1.1
+ network 192.168.12.0 0.0.0.255 area 0
+ network 1.1.1.1 0.0.0.0 area 0
+ passive-interface Loopback0
+```
+
+Expected contents of `R2.cfg`:
+
+```text
+hostname R2
+!
+router ospf 1
+ router-id 2.2.2.2
+ network 192.168.12.0 0.0.0.255 area 0
+ network 192.168.23.0 0.0.0.255 area 1
+```
+
+Expected contents of `R3.cfg`:
+
+```text
+hostname R3
+!
+router ospf 10
+ router-id 3.3.3.3
+ network 192.168.23.0 0.0.0.255 area 1
+ network 3.3.3.3 0.0.0.0 area 1
+ passive-interface Loopback0
+```
+
+Expected script output:
+
+```text
+Generated R1.cfg
+Generated R2.cfg
+Generated R3.cfg
+```
+
+<details>
+<summary>Show Solution</summary>
+
+`ospf.j2`:
+
+```jinja2
+hostname {{ hostname }}
+!
+router ospf {{ ospf.process_id }}
+ router-id {{ ospf.router_id }}
+{% for network in ospf.networks %}
+ network {{ network.address }} {{ network.wildcard }} area {{ network.area }}
+{% endfor %}
+{% for interface in ospf.passive_interfaces | default([]) %}
+ passive-interface {{ interface }}
+{% endfor %}
+```
+
+`generate.py`:
+
+```python
+import yaml
+from jinja2 import Template, StrictUndefined
+
+with open("devices.yaml", encoding="utf-8") as f:
+    data = yaml.safe_load(f)
+
+with open("ospf.j2", encoding="utf-8") as f:
+    template = Template(
+        f.read(),
+        trim_blocks=True,
+        lstrip_blocks=True,
+        undefined=StrictUndefined
+    )
+
+for device in data["devices"]:
+    config = template.render(device)
+
+    filename = f"{device['hostname']}.cfg"
+
+    with open(filename, "w", encoding="utf-8") as f:
+        f.write(config)
+
+    print(f"Generated {filename}")
+```
+
+The following expression is particularly useful:
+
+```jinja2
+{% for interface in ospf.passive_interfaces | default([]) %}
+```
+
+If `passive_interfaces` is undefined, the `default` filter provides an empty list.
+
+The loop therefore performs zero iterations, and no `passive-interface` commands are generated.
+
+This also allows the template to work with `StrictUndefined` enabled.
+
+</details>
+
+#### Additional Practice
+
+Modify the preceding exercise without referring to the solution:
+
+- Add another router to the YAML file.
+- Add additional OSPF networks to an existing router.
+- Configure multiple passive interfaces.
+- Remove a required parameter and verify that `StrictUndefined` detects the error.
+- Add an optional `reference_bandwidth` parameter to generate the `auto-cost reference-bandwidth` command.
+
+These modifications should not require changes to the Python script.

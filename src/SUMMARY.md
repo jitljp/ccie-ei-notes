@@ -611,25 +611,18 @@
   - [5.2.b Guest Shell](infrastructure-automation-and-programmability/automation-scripting/guest-shell/overview.md)
 
     - [5.2.b (i) Linux Environment](infrastructure-automation-and-programmability/automation-scripting/guest-shell/linux/overview.md)
-      - [Guest Shell Architecture and IOx](infrastructure-automation-and-programmability/automation-scripting/guest-shell/linux/architecture.md)
-      - [Guest Shell Installation and Lifecycle Management](infrastructure-automation-and-programmability/automation-scripting/guest-shell/linux/lifecycle.md)
+      - [Guest Shell Architecture, IOx, and Lifecycle Management](infrastructure-automation-and-programmability/automation-scripting/guest-shell/linux/lifecycle.md)
       - [Guest Shell Networking and VirtualPortGroup](infrastructure-automation-and-programmability/automation-scripting/guest-shell/linux/networking.md)
-      - [Guest Shell Filesystem and File Transfers](infrastructure-automation-and-programmability/automation-scripting/guest-shell/linux/filesystem.md)
-      - [Guest Shell Command and Python Script Execution](infrastructure-automation-and-programmability/automation-scripting/guest-shell/linux/script-execution.md)
-      - [Guest Shell Package Management and Troubleshooting](infrastructure-automation-and-programmability/automation-scripting/guest-shell/linux/troubleshooting.md)
+      - [Guest Shell Filesystem and Script Execution](infrastructure-automation-and-programmability/automation-scripting/guest-shell/linux/script-execution.md)
 
     - [5.2.b (ii) CLI Python Module](infrastructure-automation-and-programmability/automation-scripting/guest-shell/cli-module/overview.md)
-      - [Executing IOS XE Commands with the CLI Python Module](infrastructure-automation-and-programmability/automation-scripting/guest-shell/cli-module/command-execution.md)
-      - [Configuring IOS XE with the CLI Python Module](infrastructure-automation-and-programmability/automation-scripting/guest-shell/cli-module/configuration.md)
-      - [Parsing IOS XE CLI Output with Python](infrastructure-automation-and-programmability/automation-scripting/guest-shell/cli-module/output-parsing.md)
-      - [Automated Configuration Generation and Verification](infrastructure-automation-and-programmability/automation-scripting/guest-shell/cli-module/configuration-automation.md)
+      - [Executing Commands and Configuring IOS XE with Python](infrastructure-automation-and-programmability/automation-scripting/guest-shell/cli-module/command-execution.md)
+      - [Processing CLI Output and Automating Configuration](infrastructure-automation-and-programmability/automation-scripting/guest-shell/cli-module/configuration-automation.md)
 
     - [5.2.b (iii) EEM Python Module](infrastructure-automation-and-programmability/automation-scripting/guest-shell/eem-module/overview.md)
       - [Executing Guest Shell Python Scripts from EEM Applets](infrastructure-automation-and-programmability/automation-scripting/guest-shell/eem-module/script-execution.md)
       - [EEM Python Policies and Event Registration](infrastructure-automation-and-programmability/automation-scripting/guest-shell/eem-module/policies.md)
-      - [Accessing EEM Event Data and Environment Variables](infrastructure-automation-and-programmability/automation-scripting/guest-shell/eem-module/event-data.md)
-      - [EEM Python Actions and Event-Driven Automation](infrastructure-automation-and-programmability/automation-scripting/guest-shell/eem-module/actions.md)
-      - [EEM Python Verification and Troubleshooting](infrastructure-automation-and-programmability/automation-scripting/guest-shell/eem-module/troubleshooting.md)
+      - [EEM Python Event Data, Variables, and Actions](infrastructure-automation-and-programmability/automation-scripting/guest-shell/eem-module/actions.md)
 
   - [On-Device Automation Practice Exercises](infrastructure-automation-and-programmability/automation-scripting/exercises.md)
 
